@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MisterMR Song Creator{% endblock %}</title>
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="{{ url_for('project.index') }}" class="nav-brand">MisterMR Song Creator</a>
+      <div class="nav-links">
+        <a href="{{ url_for('project.index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('project.missing') }}" class="nav-link">Missing songs</a>
+        <a href="{{ url_for('project.new') }}" class="btn btn--primary btn--sm">New project</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="layout-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            {% if category == 'error' %}
+              <div class="flash flash--error">{{ msg }}</div>
+            {% else %}
+              <div class="flash flash--success">{{ msg }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

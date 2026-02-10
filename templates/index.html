@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Home — MisterMR Song Creator{% endblock %}
+{% block content %}
+<h1 class="heading-1">Projects</h1>
+<div class="card-grid">
+  {% for p in projects %}
+  <a href="{{ url_for('project.view', id=p.id) }}" class="card project-card">
+    <div class="project-card__thumb">
+      {% if p.image_path %}
+      <img src="{{ url_for('static', filename=p.image_path) }}" alt="">
+      {% else %}
+      <span class="project-card__thumb-icon">♪</span>
+      {% endif %}
+    </div>
+    <div class="project-card__body">
+      <h2 class="project-card__title">{{ p.song_name or 'Untitled' }}</h2>
+      <p class="project-card__meta">
+        {% for val, label in status_choices %}{% if val == p.status %}{{ label }}{% endif %}{% endfor %}
+      </p>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% if not projects %}
+<div class="empty-state">
+  <span class="empty-state__icon" aria-hidden="true">♪</span>
+  <p class="empty-state__text">No projects yet.</p>
+  <a href="{{ url_for('project.new') }}" class="btn btn--primary">Create your first project</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ project.song_name if project else 'New project' }} — MisterMR Song Creator{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{{ url_for('project.index') }}" class="page-back">← Back</a>
+  <h1 class="heading-1 page-header__title">{{ project.song_name if project else 'New project' }}</h1>
+</div>
+
+<form method="post" action="{{ url_for('project.view', id=project.id) if project else url_for('project.new') }}" id="main-form">
+  <div class="card">
+    <div class="form-section">
+      <div class="form-row">
+        <label class="form-label" for="song_name">Song name *</label>
+        <input type="text" id="song_name" name="song_name" class="form-input" value="{{ project.song_name if project else '' }}" required placeholder="My song">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="description">Description / theme</label>
+        <textarea id="description" name="description" class="form-textarea" placeholder="What the song is about...">{{ project.description if project else '' }}</textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="song_style">Song style</label>
+        <input type="text" id="song_style" name="song_style" class="form-input" value="{{ project.song_style if project else '' }}" placeholder="e.g. pop, rock, ballad">
+      </div>
+      <div class="form-row form-row--grid">
+        <div class="form-row">
+          <label class="form-label" for="ollama_model">Ollama model</label>
+          <select id="ollama_model" name="ollama_model" class="form-select">
+            <option value="">— Select —</option>
+            {% for m in ollama_models %}
+            <option value="{{ m }}" {{ 'selected' if project and project.ollama_model == m else '' }}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-select">
+            {% for val, label in status_choices %}
+            <option value="{{ val }}" {{ 'selected' if project and project.status == val else '' }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="song_text">Song text / lyrics</label>
+        <textarea id="song_text" name="song_text" class="form-textarea form-textarea--lg" placeholder="Lyrics or generate with the button below...">{{ project.song_text if project else '' }}</textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="notes">Notes</label>
+        <textarea id="notes" name="notes" class="form-textarea form-textarea--sm" placeholder="Internal notes...">{{ project.notes if project else '' }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Save</button>
+        {% if project %}
+        <button type="button" id="btn-generate" class="btn btn--secondary">Generate lyrics (Ollama)</button>
+        <button type="button" id="btn-generate-audio" class="btn btn--secondary">Generate audio (ComfyUI)</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if project %}
+<div class="card media-block">
+  <h2 class="media-block__title">Image & audio</h2>
+  <div class="media-row">
+    <div>
+      <div class="media-preview-wrap">
+        {% if project.image_path %}
+        <img id="preview-img" src="{{ url_for('static', filename=project.image_path) }}" alt="">
+        {% else %}
+        <span id="preview-placeholder" class="media-preview-icon">♪</span>
+        <img id="preview-img" src="" alt="" class="hidden">
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('project.upload_image', id=project.id) }}" enctype="multipart/form-data" class="media-upload-form">
+        <input type="file" name="image" accept="image/*" class="form-file">
+        <button type="submit" class="btn btn--secondary btn--sm">Upload</button>
+      </form>
+    </div>
+    <div class="media-audio-wrap">
+      {% if has_audio %}
+      <span class="media-audio-label">Generated audio</span>
+      <audio controls class="media-audio-player" src="{{ url_for('project.serve_song', filename=project.audio_filename()) }}">No audio</audio>
+      {% else %}
+      <p class="text-muted">No audio yet. Use “Generate audio (ComfyUI)” above.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if project %}
+<script>
+(function() {
+  var form = document.getElementById('main-form');
+  var btnGenerate = document.getElementById('btn-generate');
+  var btnGenerateAudio = document.getElementById('btn-generate-audio');
+  if (btnGenerate) {
+    btnGenerate.addEventListener('click', function() {
+      form.action = '{{ url_for("project.generate", id=project.id) }}';
+      form.method = 'post';
+      form.submit();
+    });
+  }
+  if (btnGenerateAudio) {
+    btnGenerateAudio.addEventListener('click', function() {
+      form.action = '{{ url_for("project.generate_audio", id=project.id) }}';
+      form.method = 'post';
+      form.submit();
+    });
+  }
+  form.addEventListener('submit', function() {
+    form.action = '{{ url_for("project.view", id=project.id) }}';
+    form.method = 'post';
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

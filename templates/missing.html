@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Missing songs — MisterMR Song Creator{% endblock %}
+{% block content %}
+<h1 class="heading-1">Missing songs</h1>
+<p class="text-muted">Projects that don't have generated audio yet.</p>
+<div class="card">
+  <ul class="missing-list">
+    {% for p in projects %}
+    <li class="missing-item">
+      <div class="missing-item__left">
+        {% if p.image_path %}
+        <img src="{{ url_for('static', filename=p.image_path) }}" alt="" class="missing-item__thumb">
+        {% else %}
+        <div class="missing-item__thumb-placeholder">♪</div>
+        {% endif %}
+        <div>
+          <a href="{{ url_for('project.view', id=p.id) }}" class="missing-item__title">{{ p.song_name or 'Untitled' }}</a>
+          <span class="missing-item__meta">
+            {% for val, label in status_choices %}{% if val == p.status %}{{ label }}{% endif %}{% endfor %}
+          </span>
+        </div>
+      </div>
+      <a href="{{ url_for('project.view', id=p.id) }}" class="btn btn--secondary btn--sm">Edit & generate</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% if not projects %}
+<p class="text-dim">No missing songs. All projects have audio.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+# Python
+venv/
+*.pyc
+__pycache__/
+*.egg-info/
+*.egg
+
+# Local data & secrets
+*.db
+.env
+.env.*
+!.env.example
+
+# Generated output
+songs/
+static/uploads/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
